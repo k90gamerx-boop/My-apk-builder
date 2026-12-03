@@ -1,5 +1,0 @@
-# Serve FFmpeg packages through the site's own origin.
-# This keeps the ESM worker same-origin and avoids the origin-null / cross-origin Worker error.
-/vendor/ffmpeg/*  https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/:splat  200
-/vendor/util/*    https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/dist/esm/:splat    200
-/vendor/core/*    https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd/:splat    200

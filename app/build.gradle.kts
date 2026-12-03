@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "com.appforge.audioforgenetlifyf"
+    namespace = "com.appforge.web2apkstudio"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.appforge.audioforgenetlifyf"
+        applicationId = "com.appforge.web2apkstudio"
         minSdk = 24
         targetSdk = 35
         versionCode = 1
