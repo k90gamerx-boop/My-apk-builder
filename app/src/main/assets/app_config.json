@@ -1,0 +1,14 @@
+{
+  "appName": "ludox-3d",
+  "packageName": "com.appforge.ludox3d",
+  "versionName": "1.0.0",
+  "versionCode": 1,
+  "showTitleBar": false,
+  "titleBarColor": "#0F172A",
+  "showLoadingBar": true,
+  "showSplashScreen": true,
+  "splashDurationMs": 1600,
+  "splashColor": "#090D16",
+  "appMode": "offline",
+  "onlineUrl": ""
+}

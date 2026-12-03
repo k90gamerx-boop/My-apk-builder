@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ludo 3D — Classic Tabletop</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-container" aria-label="3D Ludo Board"></div>
+
+  <!-- Top HUD -->
+  <header class="top-hud">
+    <div id="turn-pill" class="turn-pill">
+      <span id="turn-dot" class="turn-dot"></span>
+      <div class="turn-text">
+        <span id="turn-player" class="turn-player">Red's Turn</span>
+        <span id="turn-hint" class="turn-hint">Roll the dice</span>
+      </div>
+      <div id="streak-badge" class="streak-badge hidden" title="Consecutive 6s (3 forfeits turn)">6 × 1</div>
+    </div>
+
+    <div class="hud-actions">
+      <button id="btn-camera" class="icon-btn" title="Switch Camera View (Iso / Top / Low)">
+        <span class="btn-emoji">🎥</span>
+        <span id="cam-label" class="btn-label">Iso</span>
+      </button>
+      <button id="btn-automove" class="icon-btn" title="Auto-move when only 1 pawn can move">
+        <span class="btn-emoji">⚡</span>
+        <span class="btn-label">Auto</span>
+      </button>
+      <button id="btn-sound" class="icon-btn" title="Toggle Sound Effects">
+        <span id="sound-icon" class="btn-emoji">🔊</span>
+      </button>
+      <button id="btn-rules" class="icon-btn" title="Classic Ludo Rules">
+        <span class="btn-emoji">?</span>
+      </button>
+      <button id="btn-new-game" class="icon-btn" title="Game Modes & Setup">
+        <span class="btn-emoji">⚙️</span>
+        <span class="btn-label">Modes</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Player Corner Cards -->
+  <section class="player-cards" aria-label="Players">
+    <div class="player-card card-0" data-player="0">
+      <div class="pc-header">
+        <span class="pc-dot" style="background:#e63946"></span>
+        <span class="pc-name" id="pc-name-0">Red</span>
+        <span class="pc-tag" id="pc-tag-0">YOU</span>
+      </div>
+      <div class="pc-pips" id="pc-pips-0"></div>
+    </div>
+
+    <div class="player-card card-1" data-player="1">
+      <div class="pc-header">
+        <span class="pc-dot" style="background:#28a75b"></span>
+        <span class="pc-name" id="pc-name-1">Green</span>
+        <span class="pc-tag" id="pc-tag-1">BOT</span>
+      </div>
+      <div class="pc-pips" id="pc-pips-1"></div>
+    </div>
+
+    <div class="player-card card-2" data-player="2">
+      <div class="pc-header">
+        <span class="pc-dot" style="background:#f2b705"></span>
+        <span class="pc-name" id="pc-name-2">Yellow</span>
+        <span class="pc-tag" id="pc-tag-2">BOT</span>
+      </div>
+      <div class="pc-pips" id="pc-pips-2"></div>
+    </div>
+
+    <div class="player-card card-3" data-player="3">
+      <div class="pc-header">
+        <span class="pc-dot" style="background:#2b7fff"></span>
+        <span class="pc-name" id="pc-name-3">Blue</span>
+        <span class="pc-tag" id="pc-tag-3">BOT</span>
+      </div>
+      <div class="pc-pips" id="pc-pips-3"></div>
+    </div>
+  </section>
+
+  <!-- Toast Banner -->
+  <div id="toast-banner" class="toast-banner hidden" role="status" aria-live="polite"></div>
+
+  <!-- Bottom Action Dock -->
+  <footer class="bottom-dock">
+    <button id="btn-roll" class="roll-btn">
+      <span id="die-face-badge" class="die-face-badge">🎲</span>
+      <span id="roll-btn-text" class="roll-btn-text">ROLL DICE</span>
+    </button>
+    <div id="dock-subtext" class="dock-subtext">Drag to rotate • Pinch/scroll to zoom • Space to roll</div>
+  </footer>
+
+  <!-- Setup / Lobby Modal -->
+  <div id="modal-setup" class="modal-backdrop hidden">
+    <div class="modal-card setup-card">
+      <div class="modal-header">
+        <div>
+          <h1>Ludo 3D</h1>
+          <p class="subtitle">Classic Tabletop Edition</p>
+        </div>
+        <button id="btn-close-setup" class="close-x" aria-label="Close setup">✕</button>
+      </div>
+
+      <div class="preset-row">
+        <button class="preset-chip active" data-preset="4p-ai">4P vs Bots</button>
+        <button class="preset-chip" data-preset="1v1-ai">1v1 Duel vs Bot</button>
+        <button class="preset-chip" data-preset="2p-pass">2P Pass &amp; Play</button>
+        <button class="preset-chip" data-preset="4p-pass">4P Pass &amp; Play</button>
+      </div>
+
+      <div class="setup-players">
+        <div class="setup-row" data-slot="0">
+          <span class="slot-swatch" style="background:#e63946"></span>
+          <input type="text" class="slot-name" id="setup-name-0" value="You" maxlength="14" aria-label="Red player name" />
+          <div class="seg-control" data-slot="0">
+            <button type="button" data-type="human" class="active">Human</button>
+            <button type="button" data-type="ai">Bot</button>
+            <button type="button" data-type="off">Off</button>
+          </div>
+        </div>
+
+        <div class="setup-row" data-slot="1">
+          <span class="slot-swatch" style="background:#28a75b"></span>
+          <input type="text" class="slot-name" id="setup-name-1" value="Emerald Bot" maxlength="14" aria-label="Green player name" />
+          <div class="seg-control" data-slot="1">
+            <button type="button" data-type="human">Human</button>
+            <button type="button" data-type="ai" class="active">Bot</button>
+            <button type="button" data-type="off">Off</button>
+          </div>
+        </div>
+
+        <div class="setup-row" data-slot="2">
+          <span class="slot-swatch" style="background:#f2b705"></span>
+          <input type="text" class="slot-name" id="setup-name-2" value="Gold Bot" maxlength="14" aria-label="Yellow player name" />
+          <div class="seg-control" data-slot="2">
+            <button type="button" data-type="human">Human</button>
+            <button type="button" data-type="ai" class="active">Bot</button>
+            <button type="button" data-type="off">Off</button>
+          </div>
+        </div>
+
+        <div class="setup-row" data-slot="3">
+          <span class="slot-swatch" style="background:#2b7fff"></span>
+          <input type="text" class="slot-name" id="setup-name-3" value="Azure Bot" maxlength="14" aria-label="Blue player name" />
+          <div class="seg-control" data-slot="3">
+            <button type="button" data-type="human">Human</button>
+            <button type="button" data-type="ai" class="active">Bot</button>
+            <button type="button" data-type="off">Off</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="setup-error" class="setup-error hidden">Select at least 2 active players to start.</div>
+
+      <div class="setup-footer">
+        <button id="btn-start-match" class="primary-btn">Start Match</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rules Modal -->
+  <div id="modal-rules" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Classic Ludo Rules</h2>
+        <button id="btn-close-rules" class="close-x" aria-label="Close rules">✕</button>
+      </div>
+      <ul class="rules-list">
+        <li><strong>Exit Yard:</strong> Roll a <strong>6</strong> to bring a pawn out of your yard onto your colored start square.</li>
+        <li><strong>Bonus Rolls:</strong> Earn an extra roll whenever you roll a <strong>6</strong>, capture an opponent pawn, or bring a pawn all the way <strong>Home</strong>.</li>
+        <li><strong>Triple-6 Forfeit:</strong> Rolling <strong>three 6s in a row</strong> cancels that 3rd roll and forfeits your turn!</li>
+        <li><strong>8 Safe Squares:</strong> The 4 colored Start squares and 4 ★ Star squares are safe—no captures happen there.</li>
+        <li><strong>Captures:</strong> Landing on an opponent on any non-safe square sends them back to their yard.</li>
+        <li><strong>Exact Home Finish:</strong> Only an exact roll moves a pawn into the center triangle. First player to get all 4 pawns Home wins!</li>
+      </ul>
+      <div class="setup-footer">
+        <button id="btn-rules-ok" class="primary-btn">Got It</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Victory Podium Modal -->
+  <div id="modal-victory" class="modal-backdrop hidden">
+    <div class="modal-card victory-card">
+      <div class="victory-trophy">🏆</div>
+      <h2 id="victory-title">Red Wins!</h2>
+      <p id="victory-subtitle" class="subtitle">Match Complete</p>
+      <div id="podium-list" class="podium-list"></div>
+      <div class="victory-actions">
+        <button id="btn-rematch" class="primary-btn">Play Again</button>
+        <button id="btn-victory-setup" class="secondary-btn">Change Setup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Diagnostic Error Modal (if WebGL or CDN fails) -->
+  <div id="modal-fatal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h2>3D Renderer Unavailable</h2>
+      <p id="fatal-msg" class="subtitle"></p>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
