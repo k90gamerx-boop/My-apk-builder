@@ -1,9 +1,9 @@
 {
-  "appName": "ludox-3d",
-  "packageName": "com.appforge.ludox3d",
+  "appName": "AudioForge-Netlify-FIXED2",
+  "packageName": "com.appforge.audioforgenetlifyf",
   "versionName": "1.0.0",
   "versionCode": 1,
-  "showTitleBar": false,
+  "showTitleBar": true,
   "titleBarColor": "#0F172A",
   "showLoadingBar": true,
   "showSplashScreen": true,

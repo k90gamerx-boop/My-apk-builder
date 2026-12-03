@@ -1,217 +1,150 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Ludo 3D — Classic Tabletop</title>
-  <link rel="stylesheet" href="css/style.css" />
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
-      }
-    }
-  </script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090d19">
+<meta name="description" content="AudioForge — convert video and audio files in your browser.">
+<title>AudioForge — Browser Video & Audio Converter</title>
+<style>
+:root{color-scheme:dark;--bg:#080c17;--surface:#10192a;--surface2:#0c1423;--line:#24334d;--text:#f5f7ff;--muted:#91a0ba;--mint:#5be1c8;--purple:#9b8cff;--red:#ff818e;--shadow:0 25px 80px #0007}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -18%,#29376b 0,transparent 50%),var(--bg);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--text)}
+button,input,select{font:inherit}button{cursor:pointer}.app{max-width:1060px;margin:auto;padding:24px 20px 50px}
+.nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:42px}.brand{display:flex;align-items:center;gap:11px;font-size:19px;font-weight:850;letter-spacing:.2px}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,var(--purple),var(--mint));display:grid;place-items:center;color:#08141a;font-size:24px;box-shadow:0 9px 28px #7e83ff44}.pro{font-size:11px;color:#a8f5e5;border:1px solid #2c776e;background:#10272c;border-radius:99px;padding:7px 11px;font-weight:750;letter-spacing:.6px}
+.hero{text-align:center;margin:0 auto 30px}.eyebrow{color:var(--mint);font-size:11px;font-weight:850;letter-spacing:2px;text-transform:uppercase}.hero h1{font-size:clamp(34px,6vw,58px);line-height:1.04;letter-spacing:-2.3px;margin:12px 0}.gradient{background:linear-gradient(90deg,#b2a5ff,#60e7d0);color:transparent;background-clip:text}.hero p{max-width:620px;margin:0 auto;color:var(--muted);font-size:15px}
+.card{max-width:850px;margin:auto;padding:clamp(17px,4vw,32px);border:1px solid #2a3a58;border-radius:25px;background:linear-gradient(155deg,#17233a,#101828 68%);box-shadow:var(--shadow)}
+.drop{position:relative;display:block;text-align:center;padding:36px 18px;border:1.5px dashed #52658d;border-radius:19px;background:linear-gradient(135deg,#101c31,#111d30);cursor:pointer;transition:border-color .18s,background .18s,transform .18s}.drop:hover,.drop.drag{border-color:var(--mint);background:#102b33;transform:translateY(-1px)}.upload-icon{width:56px;height:56px;margin:0 auto 12px;border-radius:18px;display:grid;place-items:center;background:#29375a;color:var(--mint);font-size:28px}.drop b{display:block;font-size:18px}.drop small{display:block;color:var(--muted);font-size:12px;margin-top:7px}.drop input{display:none}
+.selected{display:none;align-items:center;gap:12px;padding:13px 14px;margin-top:14px;border:1px solid var(--line);border-radius:14px;background:#0b1424}.selected.show{display:flex}.file-symbol{width:42px;height:42px;flex:none;border-radius:12px;background:#202d49;display:grid;place-items:center;font-size:20px}.file-info{min-width:0;flex:1}.file-name{font-weight:750;overflow-wrap:anywhere}.file-meta{font-size:12px;color:var(--muted)}.icon-btn{width:36px;height:36px;border:1px solid #3b4057;border-radius:10px;background:#1c2639;color:#ffb1b7;font-size:20px}
+.settings{display:grid;grid-template-columns:1fr 1fr 1fr;gap:13px;margin:22px 0}.field label{display:block;margin:0 0 7px;color:#aebdd5;font-size:10px;font-weight:850;letter-spacing:1.2px}select{width:100%;padding:12px 13px;border:1px solid #2a3b5a;border-radius:11px;background:#0b1424;color:var(--text);outline:none}select:focus{border-color:var(--mint)}
+.actions{display:flex;gap:10px}.primary{flex:1;border:0;border-radius:12px;padding:15px 18px;background:linear-gradient(100deg,var(--mint),#a4f1e3);color:#07171a;font-weight:900;box-shadow:0 9px 28px #45d9c52b;transition:filter .18s,transform .18s}.primary:hover:not(:disabled){filter:brightness(1.05);transform:translateY(-1px)}.primary:disabled{opacity:.42;cursor:not-allowed}.secondary{display:none;border:1px solid #3a4964;border-radius:12px;padding:0 17px;background:#17233a;color:#dbe5f5;font-weight:750}.secondary.show{display:block}
+.status{display:none;margin-top:20px;padding:16px;border:1px solid var(--line);border-radius:15px;background:#0b1424}.status.show{display:block}.status-head{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;margin-bottom:10px}.status-head span{color:#dce7f8}.status-head b{color:var(--mint);font-variant-numeric:tabular-nums}.track{height:8px;border-radius:20px;background:#263650;overflow:hidden}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--purple),var(--mint));transition:width .25s}.message{min-height:20px;margin-top:9px;color:var(--muted);font-size:12px}.result{display:none;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:15px;padding:16px;border:1px solid #28796d;border-radius:15px;background:#0d292c}.result.show{display:flex}.result strong{color:#a6f3e2}.result small{display:block;color:#a4b9c0;margin-top:3px}.download{display:inline-flex;align-items:center;gap:8px;padding:11px 16px;border-radius:10px;background:#9cf0de;color:#071b1b;text-decoration:none;font-weight:900}
+.info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}.info{padding:14px;border:1px solid #263650;border-radius:13px;background:#0d1728}.info b{display:block;font-size:13px}.info span{display:block;margin-top:4px;color:var(--muted);font-size:11px}
+.disclaimer{margin:16px 2px 0;color:#7e8da8;font-size:11px;line-height:1.55}.footer{text-align:center;margin-top:25px;color:#73839d;font-size:11px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);opacity:0;pointer-events:none;max-width:calc(100vw - 30px);padding:11px 16px;border:1px solid #3a4a65;border-radius:12px;background:#17233a;color:#fff;box-shadow:0 10px 35px #0008;transition:.2s;z-index:9}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:650px){.app{padding:17px 12px 35px}.nav{margin-bottom:32px}.hero h1{letter-spacing:-1.3px}.settings{grid-template-columns:1fr 1fr}.field:last-child{grid-column:1/-1}.info-grid{grid-template-columns:1fr}.drop{padding:29px 12px}.actions{flex-direction:column}.secondary{padding:12px}.card{border-radius:20px}}
+</style>
 </head>
 <body>
-  <div id="canvas-container" aria-label="3D Ludo Board"></div>
+<main class="app">
+<header class="nav"><div class="brand"><div class="logo">♫</div><span>AudioForge <span style="color:#94a3bd;font-weight:500">WEB</span></span></div><div class="pro">BROWSER CONVERTER</div></header>
+<section class="hero"><div class="eyebrow">VIDEO TO AUDIO · AUDIO TO AUDIO</div><h1>Make your media<br><span class="gradient">sound the way you want.</span></h1><p>Extract audio from videos and convert songs between popular formats. Your media is processed locally in this browser.</p></section>
+<section class="card">
+<label class="drop" id="drop" for="file"><div class="upload-icon">⇧</div><b>Drop a video or audio file here</b><small>or tap to browse · MP4, M4A, MOV, MKV, WEBM, MP3, WAV, FLAC and more</small><input id="file" type="file" accept="video/*,audio/*,.mp4,.m4a,.mov,.mkv,.webm,.avi,.3gp,.mp3,.wav,.flac,.aac,.ogg,.opus,.wma,.aiff,.amr"></label>
+<div class="selected" id="selected"><div class="file-symbol">♫</div><div class="file-info"><div class="file-name" id="fileName"></div><div class="file-meta" id="fileMeta"></div></div><button class="icon-btn" id="remove" aria-label="Remove selected file">×</button></div>
+<div class="settings">
+<div class="field"><label for="format">OUTPUT FORMAT</label><select id="format"><option value="mp3">MP3</option><option value="m4a">M4A (AAC)</option><option value="wav">WAV</option><option value="aac">AAC</option><option value="flac">FLAC</option><option value="ogg">OGG</option><option value="opus">OPUS</option></select></div>
+<div class="field"><label for="bitrate">AUDIO QUALITY</label><select id="bitrate"><option value="128">128 kbps · Smaller</option><option value="192" selected>192 kbps · Balanced</option><option value="256">256 kbps · High</option><option value="320">320 kbps · Maximum</option></select></div>
+<div class="field"><label for="sampleRate">SAMPLE RATE</label><select id="sampleRate"><option value="original">Keep original</option><option value="44100">44.1 kHz</option><option value="48000">48 kHz</option></select></div>
+</div>
+<div class="actions"><button class="primary" id="convert" disabled>Convert audio <span aria-hidden="true">→</span></button><button class="secondary" id="cancel">Cancel</button></div>
+<div class="status" id="status"><div class="status-head"><span id="statusText">Preparing converter…</span><b id="percent">0%</b></div><div class="track"><div class="bar" id="bar"></div></div><div class="message" id="message">Keep this tab open while converting.</div></div>
+<div class="result" id="result"><div><strong>✓ Your audio is ready</strong><small id="resultMeta"></small></div><a class="download" id="download" href="#" download>Download file ↓</a></div>
+<div class="info-grid"><div class="info"><b>🔒 Private processing</b><span>Files stay on your device. Nothing is uploaded to a server.</span></div><div class="info"><b>🎛️ Quality controls</b><span>Choose format, bitrate and sample rate.</span></div><div class="info"><b>🎬 Video extraction</b><span>Extract the first audio track from supported videos.</span></div></div>
+<p class="disclaimer">First use requires an internet connection to load the FFmpeg WebAssembly engine (approximately 30 MB). Deploy this folder to Netlify before using it; opening index.html directly as file:// is blocked by Chrome Worker security. Conversion then runs on your device. Large files need more RAM and may be slow or fail on low-memory phones. Keep this page open until the download is ready. Netlify can host this file as a static website; no backend is required.</p>
+</section><div class="footer">AudioForge Web · Powered by FFmpeg WebAssembly</div>
+</main><div class="toast" id="toast"></div>
+<script type="module">
+import { FFmpeg } from "/vendor/ffmpeg/index.js";
 
-  <!-- Top HUD -->
-  <header class="top-hud">
-    <div id="turn-pill" class="turn-pill">
-      <span id="turn-dot" class="turn-dot"></span>
-      <div class="turn-text">
-        <span id="turn-player" class="turn-player">Red's Turn</span>
-        <span id="turn-hint" class="turn-hint">Roll the dice</span>
-      </div>
-      <div id="streak-badge" class="streak-badge hidden" title="Consecutive 6s (3 forfeits turn)">6 × 1</div>
-    </div>
-
-    <div class="hud-actions">
-      <button id="btn-camera" class="icon-btn" title="Switch Camera View (Iso / Top / Low)">
-        <span class="btn-emoji">🎥</span>
-        <span id="cam-label" class="btn-label">Iso</span>
-      </button>
-      <button id="btn-automove" class="icon-btn" title="Auto-move when only 1 pawn can move">
-        <span class="btn-emoji">⚡</span>
-        <span class="btn-label">Auto</span>
-      </button>
-      <button id="btn-sound" class="icon-btn" title="Toggle Sound Effects">
-        <span id="sound-icon" class="btn-emoji">🔊</span>
-      </button>
-      <button id="btn-rules" class="icon-btn" title="Classic Ludo Rules">
-        <span class="btn-emoji">?</span>
-      </button>
-      <button id="btn-new-game" class="icon-btn" title="Game Modes & Setup">
-        <span class="btn-emoji">⚙️</span>
-        <span class="btn-label">Modes</span>
-      </button>
-    </div>
-  </header>
-
-  <!-- Player Corner Cards -->
-  <section class="player-cards" aria-label="Players">
-    <div class="player-card card-0" data-player="0">
-      <div class="pc-header">
-        <span class="pc-dot" style="background:#e63946"></span>
-        <span class="pc-name" id="pc-name-0">Red</span>
-        <span class="pc-tag" id="pc-tag-0">YOU</span>
-      </div>
-      <div class="pc-pips" id="pc-pips-0"></div>
-    </div>
-
-    <div class="player-card card-1" data-player="1">
-      <div class="pc-header">
-        <span class="pc-dot" style="background:#28a75b"></span>
-        <span class="pc-name" id="pc-name-1">Green</span>
-        <span class="pc-tag" id="pc-tag-1">BOT</span>
-      </div>
-      <div class="pc-pips" id="pc-pips-1"></div>
-    </div>
-
-    <div class="player-card card-2" data-player="2">
-      <div class="pc-header">
-        <span class="pc-dot" style="background:#f2b705"></span>
-        <span class="pc-name" id="pc-name-2">Yellow</span>
-        <span class="pc-tag" id="pc-tag-2">BOT</span>
-      </div>
-      <div class="pc-pips" id="pc-pips-2"></div>
-    </div>
-
-    <div class="player-card card-3" data-player="3">
-      <div class="pc-header">
-        <span class="pc-dot" style="background:#2b7fff"></span>
-        <span class="pc-name" id="pc-name-3">Blue</span>
-        <span class="pc-tag" id="pc-tag-3">BOT</span>
-      </div>
-      <div class="pc-pips" id="pc-pips-3"></div>
-    </div>
-  </section>
-
-  <!-- Toast Banner -->
-  <div id="toast-banner" class="toast-banner hidden" role="status" aria-live="polite"></div>
-
-  <!-- Bottom Action Dock -->
-  <footer class="bottom-dock">
-    <button id="btn-roll" class="roll-btn">
-      <span id="die-face-badge" class="die-face-badge">🎲</span>
-      <span id="roll-btn-text" class="roll-btn-text">ROLL DICE</span>
-    </button>
-    <div id="dock-subtext" class="dock-subtext">Drag to rotate • Pinch/scroll to zoom • Space to roll</div>
-  </footer>
-
-  <!-- Setup / Lobby Modal -->
-  <div id="modal-setup" class="modal-backdrop hidden">
-    <div class="modal-card setup-card">
-      <div class="modal-header">
-        <div>
-          <h1>Ludo 3D</h1>
-          <p class="subtitle">Classic Tabletop Edition</p>
-        </div>
-        <button id="btn-close-setup" class="close-x" aria-label="Close setup">✕</button>
-      </div>
-
-      <div class="preset-row">
-        <button class="preset-chip active" data-preset="4p-ai">4P vs Bots</button>
-        <button class="preset-chip" data-preset="1v1-ai">1v1 Duel vs Bot</button>
-        <button class="preset-chip" data-preset="2p-pass">2P Pass &amp; Play</button>
-        <button class="preset-chip" data-preset="4p-pass">4P Pass &amp; Play</button>
-      </div>
-
-      <div class="setup-players">
-        <div class="setup-row" data-slot="0">
-          <span class="slot-swatch" style="background:#e63946"></span>
-          <input type="text" class="slot-name" id="setup-name-0" value="You" maxlength="14" aria-label="Red player name" />
-          <div class="seg-control" data-slot="0">
-            <button type="button" data-type="human" class="active">Human</button>
-            <button type="button" data-type="ai">Bot</button>
-            <button type="button" data-type="off">Off</button>
-          </div>
-        </div>
-
-        <div class="setup-row" data-slot="1">
-          <span class="slot-swatch" style="background:#28a75b"></span>
-          <input type="text" class="slot-name" id="setup-name-1" value="Emerald Bot" maxlength="14" aria-label="Green player name" />
-          <div class="seg-control" data-slot="1">
-            <button type="button" data-type="human">Human</button>
-            <button type="button" data-type="ai" class="active">Bot</button>
-            <button type="button" data-type="off">Off</button>
-          </div>
-        </div>
-
-        <div class="setup-row" data-slot="2">
-          <span class="slot-swatch" style="background:#f2b705"></span>
-          <input type="text" class="slot-name" id="setup-name-2" value="Gold Bot" maxlength="14" aria-label="Yellow player name" />
-          <div class="seg-control" data-slot="2">
-            <button type="button" data-type="human">Human</button>
-            <button type="button" data-type="ai" class="active">Bot</button>
-            <button type="button" data-type="off">Off</button>
-          </div>
-        </div>
-
-        <div class="setup-row" data-slot="3">
-          <span class="slot-swatch" style="background:#2b7fff"></span>
-          <input type="text" class="slot-name" id="setup-name-3" value="Azure Bot" maxlength="14" aria-label="Blue player name" />
-          <div class="seg-control" data-slot="3">
-            <button type="button" data-type="human">Human</button>
-            <button type="button" data-type="ai" class="active">Bot</button>
-            <button type="button" data-type="off">Off</button>
-          </div>
-        </div>
-      </div>
-
-      <div id="setup-error" class="setup-error hidden">Select at least 2 active players to start.</div>
-
-      <div class="setup-footer">
-        <button id="btn-start-match" class="primary-btn">Start Match</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Rules Modal -->
-  <div id="modal-rules" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h2>Classic Ludo Rules</h2>
-        <button id="btn-close-rules" class="close-x" aria-label="Close rules">✕</button>
-      </div>
-      <ul class="rules-list">
-        <li><strong>Exit Yard:</strong> Roll a <strong>6</strong> to bring a pawn out of your yard onto your colored start square.</li>
-        <li><strong>Bonus Rolls:</strong> Earn an extra roll whenever you roll a <strong>6</strong>, capture an opponent pawn, or bring a pawn all the way <strong>Home</strong>.</li>
-        <li><strong>Triple-6 Forfeit:</strong> Rolling <strong>three 6s in a row</strong> cancels that 3rd roll and forfeits your turn!</li>
-        <li><strong>8 Safe Squares:</strong> The 4 colored Start squares and 4 ★ Star squares are safe—no captures happen there.</li>
-        <li><strong>Captures:</strong> Landing on an opponent on any non-safe square sends them back to their yard.</li>
-        <li><strong>Exact Home Finish:</strong> Only an exact roll moves a pawn into the center triangle. First player to get all 4 pawns Home wins!</li>
-      </ul>
-      <div class="setup-footer">
-        <button id="btn-rules-ok" class="primary-btn">Got It</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Victory Podium Modal -->
-  <div id="modal-victory" class="modal-backdrop hidden">
-    <div class="modal-card victory-card">
-      <div class="victory-trophy">🏆</div>
-      <h2 id="victory-title">Red Wins!</h2>
-      <p id="victory-subtitle" class="subtitle">Match Complete</p>
-      <div id="podium-list" class="podium-list"></div>
-      <div class="victory-actions">
-        <button id="btn-rematch" class="primary-btn">Play Again</button>
-        <button id="btn-victory-setup" class="secondary-btn">Change Setup</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Diagnostic Error Modal (if WebGL or CDN fails) -->
-  <div id="modal-fatal" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <h2>3D Renderer Unavailable</h2>
-      <p id="fatal-msg" class="subtitle"></p>
-    </div>
-  </div>
-
-  <script type="module" src="js/main.js"></script>
-</body>
-</html>
+const $ = id => document.getElementById(id);
+const state = { ffmpeg:null, selected:null, busy:false, cancelled:false, outputUrl:null, inputName:null, outputName:null, logs:[] };
+const formats = {
+ mp3:{ext:"mp3",mime:"audio/mpeg",args:q=>["-c:a","libmp3lame","-b:a",q+"k","-f","mp3"]},
+ m4a:{ext:"m4a",mime:"audio/mp4",args:q=>["-c:a","aac","-b:a",q+"k","-f","ipod"]},
+ aac:{ext:"aac",mime:"audio/aac",args:q=>["-c:a","aac","-b:a",q+"k","-f","adts"]},
+ wav:{ext:"wav",mime:"audio/wav",args:()=>["-c:a","pcm_s16le","-f","wav"]},
+ flac:{ext:"flac",mime:"audio/flac",args:()=>["-c:a","flac","-compression_level","5","-f","flac"]},
+ ogg:{ext:"ogg",mime:"audio/ogg",args:q=>["-c:a","libvorbis","-b:a",q+"k","-f","ogg"]},
+ opus:{ext:"opus",mime:"audio/opus",args:q=>["-c:a","libopus","-b:a",q+"k","-vbr","on","-f","opus"]}
+};
+function toast(text){const el=$("toast");el.textContent=text;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),3400)}
+function bytes(n){return n<1048576?(n/1024).toFixed(1)+" KB":(n/1048576).toFixed(2)+" MB"}
+function cleanName(name){return (name.replace(/\.[^.]*$/,"").replace(/[^\p{L}\p{N}_-]+/gu,"_").slice(0,75)||"audio")}
+function progress(p,label,detail){$("status").classList.add("show");$("statusText").textContent=label;$("percent").textContent=Math.round(p)+"%";$("bar").style.width=Math.max(0,Math.min(100,p))+"%";if(detail!==undefined)$("message").textContent=detail}
+function clearOutput(){if(state.outputUrl){URL.revokeObjectURL(state.outputUrl);state.outputUrl=null}$("result").classList.remove("show");$("download").removeAttribute("href")}
+function selectFile(file){if(!file)return;state.selected=file;clearOutput();$("fileName").textContent=file.name;$("fileMeta").textContent=bytes(file.size)+" · "+(file.type||"Media file");$("selected").classList.add("show");$("convert").disabled=state.busy;progress(0,"Ready to convert","Choose an output format, then press Convert audio.");}
+function resetFile(){if(state.busy)return;state.selected=null;$("file").value="";$("selected").classList.remove("show");$("convert").disabled=true;clearOutput();$("status").classList.remove("show")}
+$("file").addEventListener("change",e=>selectFile(e.target.files?.[0]));
+$("remove").addEventListener("click",resetFile);
+for(const ev of ["dragenter","dragover"])$("drop").addEventListener(ev,e=>{e.preventDefault();$("drop").classList.add("drag")});
+for(const ev of ["dragleave","drop"])$("drop").addEventListener(ev,e=>{e.preventDefault();$("drop").classList.remove("drag")});
+$("drop").addEventListener("drop",e=>selectFile(e.dataTransfer?.files?.[0]));
+async function getEngine(){
+ if(state.ffmpeg?.loaded)return state.ffmpeg;
+ if(!state.ffmpeg){
+  const engine=new FFmpeg();state.ffmpeg=engine;
+  engine.on("log",({message})=>{if(message){state.logs.push(message);if(state.logs.length>40)state.logs.shift();console.log("FFmpeg:",message)}});
+  engine.on("progress",({progress})=>{if(state.busy && Number.isFinite(progress))progressUI(progress)});
+ }
+ const engine=state.ffmpeg;
+ progress(1,"Loading converter engine","First load downloads the FFmpeg WebAssembly files. Please wait…");
+ const base="/vendor/core";
+  state.logs=[];
+ // These assets are proxied by Netlify onto this same origin. Use their
+ // real URLs directly: blob-wrapping the UMD core can break its worker import
+ // and its relative WASM lookup on some mobile browsers.
+ const coreURL=new URL(base+"/ffmpeg-core.js",location.href).href;
+ const wasmURL=new URL(base+"/ffmpeg-core.wasm",location.href).href;
+ const coreResponse=await fetch(coreURL,{method:"GET",cache:"no-store"});
+ if(!coreResponse.ok) throw new Error("FFmpeg Core could not be fetched (HTTP "+coreResponse.status+"). Check the Netlify /vendor/core redirect.");
+ const coreText=await coreResponse.text();
+ if(!coreText || coreText.length<1000) throw new Error("FFmpeg Core response is empty or invalid.");
+ await engine.load({coreURL,wasmURL});
+ return engine;
+}
+function progressUI(p){const pct=8+Math.max(0,Math.min(1,p))*88;progress(pct,"Converting audio","Processing locally on your device…")}
+function safeFFName(ext){return "audioforge_input."+ext}
+async function cleanupFS(engine){for(const name of [state.inputName,state.outputName])if(name){try{await engine.deleteFile(name)}catch{}}state.inputName=null;state.outputName=null}
+async function convert(){
+ if(location.protocol==="file:"){toast("Please deploy this folder to Netlify or open it through localhost. Worker security blocks file:// pages.");return;}
+ if(!state.selected||state.busy)return;
+ state.busy=true;state.cancelled=false;$("convert").disabled=true;$("cancel").classList.add("show");$("cancel").disabled=false;clearOutput();
+ const file=state.selected, fmt=formats[$("format").value], quality=$("bitrate").value, sample=$("sampleRate").value;
+ const inputExt=(file.name.split(".").pop()||"bin").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,8)||"bin";
+ state.inputName="input_media."+inputExt;state.outputName="audio_result."+fmt.ext;
+ try{
+  progress(1,"Starting converter","Preparing your media file…");
+  const engine=await getEngine();
+  if(state.cancelled)throw new Error("Conversion cancelled.");
+  progress(5,"Reading file","Loading file into the local converter…");
+  const buffer=new Uint8Array(await file.arrayBuffer());
+  if(state.cancelled)throw new Error("Conversion cancelled.");
+  await engine.writeFile(state.inputName,buffer);
+  const args=["-hide_banner","-nostdin","-y","-i",state.inputName,"-map","0:a:0","-vn","-sn","-dn"];
+  if(sample!=="original")args.push("-ar",sample);
+  args.push(...fmt.args(quality),state.outputName);
+  progress(8,"Converting audio","This may take a little while on large files…");
+  const exitCode=await engine.exec(args);
+  if(state.cancelled)throw new Error("Conversion cancelled.");
+  if(exitCode!==0){const tail=state.logs.slice(-8).join("\n");throw new Error("FFmpeg exited with code "+exitCode+".\n"+(tail||"No FFmpeg diagnostic log was received."));}
+  const result=await engine.readFile(state.outputName);
+  if(!result || !result.length)throw new Error("The output file is empty. This media may not contain an audio track.");
+  const blob=new Blob([result.buffer],{type:fmt.mime});
+  state.outputUrl=URL.createObjectURL(blob);
+  const outputName=cleanName(file.name)+"."+fmt.ext;
+  const link=$("download");link.href=state.outputUrl;link.download=outputName;
+  $("resultMeta").textContent=outputName+" · "+bytes(blob.size);
+  $("result").classList.add("show");
+  progress(100,"Conversion complete","Your audio is ready. Tap Download file.");
+  toast("Conversion completed successfully.");
+ }catch(err){
+  console.error(err);
+  const detail=typeof err==="string"?err:(err?.message||String(err)||"Unknown error");
+  const msg=state.cancelled?"Conversion cancelled.":detail;
+  progress(0,state.cancelled?"Cancelled":"Conversion failed",msg);
+  console.error("AudioForge conversion diagnostic:",err?.stack||err);
+  toast(msg.length>90?msg.slice(0,87)+"…":msg);
+ }finally{
+  if(state.ffmpeg)await cleanupFS(state.ffmpeg);
+  state.busy=false;$("convert").disabled=!state.selected;$("cancel").classList.remove("show");$("cancel").disabled=true;
+ }
+}
+$("convert").addEventListener("click",convert);
+$("cancel").addEventListener("click",async()=>{
+ if(!state.busy)return;state.cancelled=true;$("cancel").disabled=true;
+ try{await state.ffmpeg?.terminate()}catch{}
+ state.ffmpeg=null;
+});
+window.addEventListener("beforeunload",()=>{if(state.outputUrl)URL.revokeObjectURL(state.outputUrl)});
+</script>
+</body></html>
