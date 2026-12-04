@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "com.appforge.web2apkstudio"
+    namespace = "com.appforge.app3dcarrom"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.appforge.web2apkstudio"
+        applicationId = "com.appforge.app3dcarrom"
         minSdk = 24
         targetSdk = 35
         versionCode = 1
