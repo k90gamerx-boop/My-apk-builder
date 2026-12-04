@@ -1,610 +1,217 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
-    />
-    <title>Carrom 3D — Premium Edition</title>
-  </head>
-  <body>
-    <div id="app">
-      <!-- Live 3D WebGL Carrom Stage (always mounted beneath screens) -->
-      <div id="canvas-stage" class="canvas-stage"></div>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ludo 3D — Classic Tabletop</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-container" aria-label="3D Ludo Board"></div>
 
-      <!-- 1. SPLASH SCREEN -->
-      <section id="screen-splash" class="screen splash-screen">
-        <div class="splash-vignette"></div>
-        <div class="splash-content">
-          <div id="splash-logo-slot"></div>
-          <div class="splash-badge">CINEMATIC 3D TABLE EDITION</div>
-        </div>
-        <div class="splash-loader-box">
-          <div class="splash-loader-labels">
-            <span>Loading Game...</span>
-            <span id="splash-percent">0%</span>
-          </div>
-          <div class="progress-track">
-            <div id="splash-bar" class="progress-fill" style="width: 0%"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 2. HOME SCREEN -->
-      <section id="screen-home" class="screen home-screen hidden">
-        <div class="screen-backdrop"></div>
-        <header class="home-top-bar">
-          <button id="btn-edit-profile" class="profile-pill">
-            <div id="home-avatar-slot"></div>
-            <div class="profile-info">
-              <div class="profile-name-row">
-                <span id="home-player-name" class="profile-name">Player</span>
-                <span id="home-player-level" class="level-tag">Lv. 12</span>
-              </div>
-              <div class="xp-track">
-                <div id="home-xp-bar" class="xp-fill" style="width: 64%"></div>
-              </div>
-            </div>
-          </button>
-
-          <div class="currency-group">
-            <button id="btn-home-coins" class="currency-pill">
-              <span class="coin-glyph gold"></span>
-              <span id="home-coins">12,500</span>
-              <span class="plus-dot">+</span>
-            </button>
-            <button id="btn-home-gems" class="currency-pill">
-              <span class="gem-glyph">◆</span>
-              <span id="home-gems">240</span>
-              <span class="plus-dot">+</span>
-            </button>
-            <button id="btn-home-settings" class="icon-circle-btn" title="Settings">⚙</button>
-          </div>
-        </header>
-
-        <div class="home-body">
-          <div id="home-logo-slot" class="home-logo-wrap"></div>
-
-          <div class="home-columns">
-            <aside class="side-rail left">
-              <button id="btn-nav-shop" class="rail-tile">
-                <span class="rail-icon">🛒</span>
-                <span>Shop</span>
-              </button>
-              <button id="btn-nav-customize" class="rail-tile">
-                <span class="rail-icon">🎨</span>
-                <span>Customize</span>
-              </button>
-              <button id="btn-nav-rewards" class="rail-tile">
-                <span class="rail-icon">🎁</span>
-                <span>Rewards</span>
-              </button>
-            </aside>
-
-            <div class="home-main-cta">
-              <button id="btn-home-play" class="btn-gold-hero">
-                <span class="play-tri">▶</span>
-                <span>Play</span>
-              </button>
-              <button id="btn-home-local" class="btn-navy-card">
-                <span class="btn-icon">👥</span>
-                <span>Local Multiplayer</span>
-              </button>
-              <button id="btn-home-ai" class="btn-navy-card">
-                <span class="btn-icon">🤖</span>
-                <span>Play vs AI</span>
-              </button>
-              <button id="btn-home-friends" class="btn-navy-card">
-                <span class="btn-icon">🤝</span>
-                <span>Play with Friends</span>
-              </button>
-              <button id="btn-home-practice" class="btn-navy-card subtle">
-                <span class="btn-icon">🎯</span>
-                <span>Practice Mode</span>
-              </button>
-            </div>
-
-            <aside class="side-rail right">
-              <button id="btn-nav-daily" class="rail-tile">
-                <span id="daily-dot" class="notif-dot hidden"></span>
-                <span class="rail-icon">📅</span>
-                <span>Daily Bonus</span>
-              </button>
-              <button id="btn-nav-leaderboard" class="rail-tile">
-                <span class="rail-icon">🏆</span>
-                <span>Leaderboard</span>
-              </button>
-              <button id="btn-nav-achievements" class="rail-tile">
-                <span class="rail-icon">🎖️</span>
-                <span>Achievements</span>
-              </button>
-            </aside>
-          </div>
-        </div>
-
-        <footer class="home-bottom-strip">
-          <button id="btn-home-modes" class="ghost-pill">🎮 Game Modes</button>
-          <button id="btn-home-rules" class="ghost-pill">📖 Game Rules</button>
-          <button id="btn-home-settings-foot" class="ghost-pill">⚙️ Settings</button>
-        </footer>
-      </section>
-
-      <!-- 3. GAME MODE SELECTION SCREEN -->
-      <section id="screen-modes" class="screen sub-screen hidden">
-        <div class="screen-backdrop"></div>
-        <header class="sub-header">
-          <button id="btn-modes-back" class="back-btn" aria-label="Back">‹</button>
-          <h1>Select Game Mode</h1>
-          <div class="header-spacer"></div>
-        </header>
-
-        <div class="sub-scroll">
-          <div class="mode-cards-grid">
-            <button class="mode-card active" data-select-mode="classic">
-              <div class="mode-art classic-art">
-                <span class="mini-disc w"></span>
-                <span class="mini-disc q"></span>
-                <span class="mini-disc b"></span>
-              </div>
-              <h3>Classic Carrom</h3>
-              <p>White vs Black coins, Red Queen &amp; cover rule with standard fouls.</p>
-            </button>
-
-            <button class="mode-card" data-select-mode="freestyle">
-              <div class="mode-art freestyle-art">👑</div>
-              <h3>Freestyle Carrom</h3>
-              <p>Pocket any coin! White 20 pts, Black 10 pts, Queen 50 pts.</p>
-            </button>
-
-            <button class="mode-card" data-select-mode="points">
-              <div class="mode-art points-art">📶</div>
-              <h3>Points Mode</h3>
-              <p>Play for a configurable target score. First to reach target wins.</p>
-            </button>
-
-            <button class="mode-card" data-select-mode="timed">
-              <div class="mode-art timed-art">⏱️</div>
-              <h3>Timed Mode</h3>
-              <p>Race against the match clock. Highest score when time expires wins.</p>
-            </button>
-          </div>
-
-          <div id="mode-extra-config" class="glass-panel hidden">
-            <div id="mode-target-row" class="config-row hidden">
-              <span class="config-label">Target Score</span>
-              <div class="pill-group">
-                <button class="pill-btn" data-target-score="60">60 pts</button>
-                <button class="pill-btn" data-target-score="100">100 pts</button>
-                <button class="pill-btn active" data-target-score="160">160 pts</button>
-                <button class="pill-btn" data-target-score="220">220 pts</button>
-              </div>
-            </div>
-            <div id="mode-duration-row" class="config-row hidden">
-              <span class="config-label">Match Duration</span>
-              <div class="pill-group">
-                <button class="pill-btn" data-match-sec="120">2 min</button>
-                <button class="pill-btn active" data-match-sec="180">3 min</button>
-                <button class="pill-btn" data-match-sec="300">5 min</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="cta-footer">
-            <button id="btn-modes-continue" class="btn-gold-hero compact">Continue to Match Setup</button>
-          </div>
-        </div>
-      </section>
-
-      <!-- 4. PLAYER SELECTION & MATCH SETUP SCREEN -->
-      <section id="screen-setup" class="screen sub-screen hidden">
-        <div class="screen-backdrop"></div>
-        <header class="sub-header">
-          <button id="btn-setup-back" class="back-btn" aria-label="Back">‹</button>
-          <h1>Match Setup</h1>
-          <span id="setup-mode-badge" class="badge-gold">Classic</span>
-        </header>
-
-        <div class="sub-scroll">
-          <div class="glass-panel">
-            <div class="section-title">Players</div>
-            <div class="player-count-grid">
-              <button class="count-card active" data-count-mode="1p_ai">
-                <span class="cc-icon">🤖</span>
-                <strong>1 Player</strong>
-                <small>(vs AI)</small>
-              </button>
-              <button class="count-card" data-count-mode="2p_local">
-                <span class="cc-icon">👥</span>
-                <strong>2 Players</strong>
-                <small>(Local)</small>
-              </button>
-              <button class="count-card" data-count-mode="4p_ffa">
-                <span class="cc-icon">🎯</span>
-                <strong>4 Players</strong>
-                <small>(Free-for-All)</small>
-              </button>
-              <button class="count-card" data-count-mode="4p_team">
-                <span class="cc-icon">🛡️</span>
-                <strong>4 Players</strong>
-                <small>(Team 2v2)</small>
-              </button>
-            </div>
-          </div>
-
-          <div class="glass-panel">
-            <div class="section-title">Player Names &amp; Avatars <small>(Tap avatar to change)</small></div>
-            <div id="setup-players-list" class="setup-players-grid"></div>
-          </div>
-
-          <div class="glass-panel">
-            <div class="section-title">Game Rules</div>
-
-            <div id="setup-coin-row" class="setup-rule-row">
-              <span>Player 1 Coin</span>
-              <div class="pill-group">
-                <button class="pill-btn active" data-p1-color="white">⚪ White</button>
-                <button class="pill-btn" data-p1-color="black">⚫ Black</button>
-              </div>
-            </div>
-
-            <div class="setup-rule-row">
-              <span>Queen Rule</span>
-              <div class="pill-group">
-                <button class="pill-btn active" data-queen-rule="on">On</button>
-                <button class="pill-btn" data-queen-rule="off">Off</button>
-              </div>
-            </div>
-
-            <div id="setup-ai-row" class="setup-rule-row">
-              <span>AI Difficulty</span>
-              <div class="pill-group">
-                <button class="pill-btn" data-ai-diff="easy">Easy</button>
-                <button class="pill-btn active" data-ai-diff="medium">Medium</button>
-                <button class="pill-btn" data-ai-diff="hard">Hard</button>
-                <button class="pill-btn" data-ai-diff="expert">Expert</button>
-              </div>
-            </div>
-
-            <div class="setup-rule-row">
-              <span>Turn Time</span>
-              <div class="pill-group">
-                <button class="pill-btn" data-turn-sec="15">15 sec</button>
-                <button class="pill-btn active" data-turn-sec="30">30 sec</button>
-                <button class="pill-btn" data-turn-sec="45">45 sec</button>
-                <button class="pill-btn" data-turn-sec="60">60 sec</button>
-              </div>
-            </div>
-
-            <div class="setup-rule-row">
-              <span>Board Speed</span>
-              <div class="pill-group">
-                <button class="pill-btn active" data-powder="classic">Classic</button>
-                <button class="pill-btn" data-powder="fast">Smooth Powder</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="cta-footer">
-            <button id="btn-start-match" class="btn-gold-hero compact">▶ Start Match</button>
-          </div>
-        </div>
-      </section>
-
-      <!-- 5 & 6. GAMEPLAY SCREEN (2P & 4P HUD) -->
-      <section id="screen-gameplay" class="screen gameplay-screen hidden">
-        <!-- TOP HUD: 2-Player Layout -->
-        <header id="hud-2p" class="hud-2p">
-          <div id="hud2-p1" class="hud-player-card active">
-            <div class="avatar-ring-wrap">
-              <svg class="timer-ring" viewBox="0 0 54 54">
-                <circle class="ring-bg" cx="27" cy="27" r="24" />
-                <circle id="hud2-p1-ring" class="ring-fg" cx="27" cy="27" r="24" />
-              </svg>
-              <div id="hud2-p1-avatar" class="ring-avatar-slot"></div>
-            </div>
-            <div class="hud-p-meta">
-              <div class="hud-p-top">
-                <span id="hud2-p1-name" class="hud-p-name">Player 1</span>
-                <span id="hud2-p1-dot" class="coin-dot white"></span>
-              </div>
-              <div class="hud-p-stats">
-                <span id="hud2-p1-coins">0/9</span>
-                <span id="hud2-p1-rem" class="rem-tag">9 left</span>
-                <span id="hud2-p1-fouls" class="foul-tag hidden">0F</span>
-              </div>
-              <div class="hud-p-bottom">
-                <strong id="hud2-p1-score" class="hud-score">0</strong>
-                <span id="hud2-p1-state" class="turn-tag active">YOUR TURN</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="hud-center-clock">
-            <div id="hud-turn-banner" class="turn-pill">PLAYER 1 TURN</div>
-            <div id="hud-turn-timer" class="clock-pill">00:30</div>
-            <div id="hud-match-timer" class="match-clock hidden">03:00</div>
-            <div id="hud-queen-badge" class="queen-badge">Queen Available</div>
-          </div>
-
-          <div id="hud2-p2" class="hud-player-card right">
-            <div class="hud-p-meta right">
-              <div class="hud-p-top right">
-                <span id="hud2-p2-dot" class="coin-dot black"></span>
-                <span id="hud2-p2-name" class="hud-p-name">Player 2</span>
-              </div>
-              <div class="hud-p-stats right">
-                <span id="hud2-p2-fouls" class="foul-tag hidden">0F</span>
-                <span id="hud2-p2-rem" class="rem-tag">9 left</span>
-                <span id="hud2-p2-coins">0/9</span>
-              </div>
-              <div class="hud-p-bottom right">
-                <span id="hud2-p2-state" class="turn-tag">WAITING</span>
-                <strong id="hud2-p2-score" class="hud-score">0</strong>
-              </div>
-            </div>
-            <div class="avatar-ring-wrap">
-              <svg class="timer-ring" viewBox="0 0 54 54">
-                <circle class="ring-bg" cx="27" cy="27" r="24" />
-                <circle id="hud2-p2-ring" class="ring-fg" cx="27" cy="27" r="24" />
-              </svg>
-              <div id="hud2-p2-avatar" class="ring-avatar-slot"></div>
-            </div>
-          </div>
-        </header>
-
-        <!-- TOP HUD: 4-Player Team / Free-for-All Layout -->
-        <header id="hud-4p" class="hud-4p hidden">
-          <div class="hud4-top-bar">
-            <div class="team-box team-a">
-              <span id="hud4-team-a-label" class="team-label">Team A (White)</span>
-              <strong id="hud4-team-a-score" class="team-score">0</strong>
-            </div>
-            <div class="hud4-center">
-              <div id="hud4-turn-label" class="turn-pill">P1's Turn</div>
-              <div class="hud4-clocks">
-                <span id="hud4-turn-timer" class="clock-pill compact">00:30</span>
-                <span id="hud4-match-timer" class="match-clock hidden">03:00</span>
-              </div>
-              <div id="hud4-queen-badge" class="queen-badge">Queen Available</div>
-            </div>
-            <div class="team-box team-b">
-              <span id="hud4-team-b-label" class="team-label">Team B (Black)</span>
-              <strong id="hud4-team-b-score" class="team-score">0</strong>
-            </div>
-          </div>
-          <div id="hud4-seats-row" class="hud4-seats-row"></div>
-        </header>
-
-        <!-- Stage Overlay Area (Notifications, Left Camera Tools, Right Power Gauge) -->
-        <div class="gameplay-overlay">
-          <div id="status-toast" class="status-toast">Player 1's Turn — Drag Striker Back to Shoot</div>
-
-          <div id="cinema-banner" class="cinema-banner hidden">
-            <span id="cinema-style-tag" class="cinema-style">POCKET CLOSE-UP</span>
-            <span id="cinema-title" class="cinema-title">NICE POCKET!</span>
-          </div>
-
-          <!-- Top-right quick utility bar -->
-          <div class="hud-utility-right">
-            <button id="btn-gp-replay" class="util-pill" disabled title="Replay Last Shot">⏪ Replay</button>
-            <button id="btn-gp-sound" class="util-pill" title="Sound Toggle">🔊</button>
-            <button id="btn-gp-settings" class="util-pill" title="Settings">⚙️</button>
-          </div>
-
-          <!-- Left Vertical Camera & Board Toolbar -->
-          <aside class="left-toolbar" aria-label="Camera and Board Controls">
-            <button id="btn-cam-2d" class="vtool-btn" title="Normal Top-Down View">2D</button>
-            <button id="btn-cam-3d" class="vtool-btn active" title="Interactive 3D View">3D</button>
-            <button id="btn-cam-cinematic" class="vtool-btn" title="Cinematic Camera Mode">🎥</button>
-            <button id="btn-cam-rotate" class="vtool-btn" title="Rotate Board 90°">🔄</button>
-            <button id="btn-cam-reset" class="vtool-btn" title="Reset Camera">🎯</button>
-            <button id="btn-gp-undo" class="vtool-btn" disabled title="Undo Shot">↩️</button>
-          </aside>
-
-          <!-- Right Vertical Power Gauge & Aim Readout -->
-          <aside class="right-power-panel">
-            <div id="aim-readout-pill" class="aim-readout-pill">
-              <div id="power-pct-label" class="power-num">POWER: 0%</div>
-              <div id="angle-deg-label" class="angle-num">ANGLE: 0°</div>
-            </div>
-            <div class="vpower-track">
-              <div id="vpower-fill" class="vpower-fill" style="height: 0%"></div>
-              <input
-                id="vpower-slider"
-                type="range"
-                min="0"
-                max="100"
-                value="0"
-                aria-label="Shot Power"
-              />
-            </div>
-          </aside>
-        </div>
-
-        <!-- Bottom Striker Control Bar + Pause -->
-        <footer class="gameplay-bottom">
-          <button id="btn-striker-reset" class="reset-striker-btn" title="Reset Striker Position">
-            ⌖ Reset
-          </button>
-          <div class="striker-slider-wrap">
-            <input
-              id="striker-slider"
-              type="range"
-              min="-20.4"
-              max="20.4"
-              step="0.2"
-              value="0"
-              aria-label="Striker Horizontal Position"
-            />
-          </div>
-          <button id="btn-gp-pause" class="pause-circle-btn" title="Pause Game">⏸</button>
-        </footer>
-      </section>
-
-      <!-- 8. SETTINGS SCREEN -->
-      <section id="screen-settings" class="screen sub-screen hidden">
-        <div class="screen-backdrop"></div>
-        <header class="sub-header">
-          <button id="btn-settings-back" class="back-btn" aria-label="Back">‹</button>
-          <h1>Settings</h1>
-          <div class="header-spacer"></div>
-        </header>
-
-        <div class="split-screen-body">
-          <aside id="settings-tabs" class="sidebar-nav">
-            <button class="side-tab active" data-stab="general">⚙ General</button>
-            <button class="side-tab" data-stab="graphics">🖼 Graphics</button>
-            <button class="side-tab" data-stab="camera">🎥 Camera</button>
-            <button class="side-tab" data-stab="controls">🎮 Controls</button>
-            <button class="side-tab" data-stab="sound">🔊 Sound</button>
-          </aside>
-          <div id="settings-panel" class="panel-content"></div>
-        </div>
-      </section>
-
-      <!-- 10. CUSTOMIZE / SHOP SCREEN -->
-      <section id="screen-customize" class="screen sub-screen hidden">
-        <div class="screen-backdrop"></div>
-        <header class="sub-header">
-          <button id="btn-customize-back" class="back-btn" aria-label="Back">‹</button>
-          <h1>Customize</h1>
-          <div class="currency-mini">
-            <span class="coin-glyph gold"></span>
-            <span id="cust-coins">12,500</span>
-          </div>
-        </header>
-
-        <div class="cust-tabs-bar">
-          <button class="cust-tab active" data-ctab="striker">Striker</button>
-          <button class="cust-tab" data-ctab="board">Board</button>
-          <button class="cust-tab" data-ctab="coins">Coins</button>
-          <button class="cust-tab" data-ctab="theme">Theme</button>
-        </div>
-
-        <div class="customize-body">
-          <div id="cust-items-grid" class="cust-grid"></div>
-          <div class="cust-preview-card">
-            <div id="cust-pedestal-visual" class="pedestal-visual"></div>
-            <h3 id="cust-item-name">Star Striker</h3>
-            <p id="cust-item-desc">Signature Gold &amp; Blue</p>
-            <button id="btn-cust-action" class="btn-green-pill">Equipped</button>
-          </div>
-        </div>
-      </section>
-
-      <!-- 11. GAME RULES / HOW TO PLAY SCREEN -->
-      <section id="screen-rules" class="screen sub-screen hidden">
-        <div class="screen-backdrop"></div>
-        <header class="sub-header">
-          <button id="btn-rules-back" class="back-btn" aria-label="Back">‹</button>
-          <h1>Game Rules</h1>
-          <div class="header-spacer"></div>
-        </header>
-
-        <div class="split-screen-body">
-          <aside id="rules-tabs" class="sidebar-nav">
-            <button class="side-tab active" data-rtab="classic">⚪ Classic Rules</button>
-            <button class="side-tab" data-rtab="queen">👑 Queen Rule</button>
-            <button class="side-tab" data-rtab="fouls">⚠️ Fouls</button>
-            <button class="side-tab" data-rtab="scoring">📊 Scoring</button>
-            <button class="side-tab" data-rtab="turns">⏱ Turn System</button>
-            <button class="side-tab" data-rtab="controls">🎯 Controls</button>
-          </aside>
-          <div id="rules-panel" class="panel-content rules-card"></div>
-        </div>
-      </section>
-
-      <!-- 12. LEADERBOARD SCREEN -->
-      <section id="screen-leaderboard" class="screen sub-screen hidden">
-        <div class="screen-backdrop"></div>
-        <header class="sub-header">
-          <button id="btn-lb-back" class="back-btn" aria-label="Back">‹</button>
-          <h1>Leaderboard</h1>
-          <div class="header-spacer"></div>
-        </header>
-
-        <div class="cust-tabs-bar">
-          <button class="cust-tab active" data-lbtab="global">Global</button>
-          <button class="cust-tab" data-lbtab="friends">Friends</button>
-          <button class="cust-tab" data-lbtab="local">Local</button>
-        </div>
-
-        <div id="lb-list" class="lb-list"></div>
-      </section>
-
-      <!-- 7. PAUSE MENU OVERLAY -->
-      <div id="modal-pause" class="modal-backdrop hidden">
-        <div class="modal-card pause-card">
-          <button id="btn-pause-close" class="modal-close-x">✕</button>
-          <div class="pause-badge-icon">⏸</div>
-          <h2>Game Paused</h2>
-          <div class="pause-actions">
-            <button id="btn-pause-resume" class="btn-green-pill wide">▶ Resume Game</button>
-            <button id="btn-pause-restart" class="btn-navy-card wide">🔄 Restart Match</button>
-            <button id="btn-pause-camera" class="btn-navy-card wide">🎥 Camera Settings</button>
-            <button id="btn-pause-sound" class="btn-navy-card wide">🔊 Sound Settings</button>
-            <button id="btn-pause-controls" class="btn-navy-card wide">🎮 Controls</button>
-            <button id="btn-pause-rules" class="btn-navy-card wide">📖 Game Rules</button>
-            <button id="btn-pause-home" class="btn-navy-card wide danger">🏠 Exit to Home</button>
-          </div>
-        </div>
+  <!-- Top HUD -->
+  <header class="top-hud">
+    <div id="turn-pill" class="turn-pill">
+      <span id="turn-dot" class="turn-dot"></span>
+      <div class="turn-text">
+        <span id="turn-player" class="turn-player">Red's Turn</span>
+        <span id="turn-hint" class="turn-hint">Roll the dice</span>
       </div>
-
-      <!-- CONFIRMATION DIALOG -->
-      <div id="modal-confirm" class="modal-backdrop hidden">
-        <div class="modal-card confirm-card">
-          <h3 id="confirm-title">Are you sure?</h3>
-          <p id="confirm-desc">Current match progress will be lost.</p>
-          <div class="confirm-row">
-            <button id="btn-confirm-cancel" class="btn-navy-card">Cancel</button>
-            <button id="btn-confirm-ok" class="btn-gold-hero compact">Confirm</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- 9. MATCH RESULT / WINNER SCREEN -->
-      <div id="modal-result" class="modal-backdrop hidden">
-        <div class="modal-card result-card">
-          <div class="result-ribbon-wrap">
-            <div class="result-crown">👑</div>
-            <div id="result-banner" class="result-ribbon">YOU WIN!</div>
-          </div>
-
-          <div class="result-top-row">
-            <div id="result-winner-avatar" class="result-avatar-box"></div>
-            <div class="result-summary-table">
-              <div id="result-scoreboard" class="result-scoreboard"></div>
-              <div id="result-stats-rows" class="result-stats-rows"></div>
-            </div>
-          </div>
-
-          <div id="result-rewards-pill" class="rewards-earned-pill">+250 Coins • +180 XP</div>
-
-          <div class="result-btn-row">
-            <button id="btn-res-home" class="btn-navy-card">🏠 Home</button>
-            <button id="btn-res-mode" class="btn-navy-card">🎮 Mode</button>
-            <button id="btn-res-rematch" class="btn-navy-card">🔄 Rematch</button>
-            <button id="btn-res-again" class="btn-gold-hero compact">▶ Play Again</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- DAILY BONUS / ACHIEVEMENTS / PROFILE MODALS -->
-      <div id="modal-info" class="modal-backdrop hidden">
-        <div class="modal-card info-card">
-          <div class="info-header">
-            <h2 id="info-modal-title">Rewards</h2>
-            <button id="btn-info-close" class="modal-close-x inline">✕</button>
-          </div>
-          <div id="info-modal-body" class="info-modal-body"></div>
-        </div>
-      </div>
-
-      <!-- GLOBAL TOAST -->
-      <div id="app-toast" class="app-toast hidden"></div>
+      <div id="streak-badge" class="streak-badge hidden" title="Consecutive 6s (3 forfeits turn)">6 × 1</div>
     </div>
 
-    <script type="module" src="/src/main.js"></script>
-  </body>
+    <div class="hud-actions">
+      <button id="btn-camera" class="icon-btn" title="Switch Camera View (Iso / Top / Low)">
+        <span class="btn-emoji">🎥</span>
+        <span id="cam-label" class="btn-label">Iso</span>
+      </button>
+      <button id="btn-automove" class="icon-btn" title="Auto-move when only 1 pawn can move">
+        <span class="btn-emoji">⚡</span>
+        <span class="btn-label">Auto</span>
+      </button>
+      <button id="btn-sound" class="icon-btn" title="Toggle Sound Effects">
+        <span id="sound-icon" class="btn-emoji">🔊</span>
+      </button>
+      <button id="btn-rules" class="icon-btn" title="Classic Ludo Rules">
+        <span class="btn-emoji">?</span>
+      </button>
+      <button id="btn-new-game" class="icon-btn" title="Game Modes & Setup">
+        <span class="btn-emoji">⚙️</span>
+        <span class="btn-label">Modes</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Player Corner Cards -->
+  <section class="player-cards" aria-label="Players">
+    <div class="player-card card-0" data-player="0">
+      <div class="pc-header">
+        <span class="pc-dot" style="background:#e63946"></span>
+        <span class="pc-name" id="pc-name-0">Red</span>
+        <span class="pc-tag" id="pc-tag-0">YOU</span>
+      </div>
+      <div class="pc-pips" id="pc-pips-0"></div>
+    </div>
+
+    <div class="player-card card-1" data-player="1">
+      <div class="pc-header">
+        <span class="pc-dot" style="background:#28a75b"></span>
+        <span class="pc-name" id="pc-name-1">Green</span>
+        <span class="pc-tag" id="pc-tag-1">BOT</span>
+      </div>
+      <div class="pc-pips" id="pc-pips-1"></div>
+    </div>
+
+    <div class="player-card card-2" data-player="2">
+      <div class="pc-header">
+        <span class="pc-dot" style="background:#f2b705"></span>
+        <span class="pc-name" id="pc-name-2">Yellow</span>
+        <span class="pc-tag" id="pc-tag-2">BOT</span>
+      </div>
+      <div class="pc-pips" id="pc-pips-2"></div>
+    </div>
+
+    <div class="player-card card-3" data-player="3">
+      <div class="pc-header">
+        <span class="pc-dot" style="background:#2b7fff"></span>
+        <span class="pc-name" id="pc-name-3">Blue</span>
+        <span class="pc-tag" id="pc-tag-3">BOT</span>
+      </div>
+      <div class="pc-pips" id="pc-pips-3"></div>
+    </div>
+  </section>
+
+  <!-- Toast Banner -->
+  <div id="toast-banner" class="toast-banner hidden" role="status" aria-live="polite"></div>
+
+  <!-- Bottom Action Dock -->
+  <footer class="bottom-dock">
+    <button id="btn-roll" class="roll-btn">
+      <span id="die-face-badge" class="die-face-badge">🎲</span>
+      <span id="roll-btn-text" class="roll-btn-text">ROLL DICE</span>
+    </button>
+    <div id="dock-subtext" class="dock-subtext">Drag to rotate • Pinch/scroll to zoom • Space to roll</div>
+  </footer>
+
+  <!-- Setup / Lobby Modal -->
+  <div id="modal-setup" class="modal-backdrop hidden">
+    <div class="modal-card setup-card">
+      <div class="modal-header">
+        <div>
+          <h1>Ludo 3D</h1>
+          <p class="subtitle">Classic Tabletop Edition</p>
+        </div>
+        <button id="btn-close-setup" class="close-x" aria-label="Close setup">✕</button>
+      </div>
+
+      <div class="preset-row">
+        <button class="preset-chip active" data-preset="4p-ai">4P vs Bots</button>
+        <button class="preset-chip" data-preset="1v1-ai">1v1 Duel vs Bot</button>
+        <button class="preset-chip" data-preset="2p-pass">2P Pass &amp; Play</button>
+        <button class="preset-chip" data-preset="4p-pass">4P Pass &amp; Play</button>
+      </div>
+
+      <div class="setup-players">
+        <div class="setup-row" data-slot="0">
+          <span class="slot-swatch" style="background:#e63946"></span>
+          <input type="text" class="slot-name" id="setup-name-0" value="You" maxlength="14" aria-label="Red player name" />
+          <div class="seg-control" data-slot="0">
+            <button type="button" data-type="human" class="active">Human</button>
+            <button type="button" data-type="ai">Bot</button>
+            <button type="button" data-type="off">Off</button>
+          </div>
+        </div>
+
+        <div class="setup-row" data-slot="1">
+          <span class="slot-swatch" style="background:#28a75b"></span>
+          <input type="text" class="slot-name" id="setup-name-1" value="Emerald Bot" maxlength="14" aria-label="Green player name" />
+          <div class="seg-control" data-slot="1">
+            <button type="button" data-type="human">Human</button>
+            <button type="button" data-type="ai" class="active">Bot</button>
+            <button type="button" data-type="off">Off</button>
+          </div>
+        </div>
+
+        <div class="setup-row" data-slot="2">
+          <span class="slot-swatch" style="background:#f2b705"></span>
+          <input type="text" class="slot-name" id="setup-name-2" value="Gold Bot" maxlength="14" aria-label="Yellow player name" />
+          <div class="seg-control" data-slot="2">
+            <button type="button" data-type="human">Human</button>
+            <button type="button" data-type="ai" class="active">Bot</button>
+            <button type="button" data-type="off">Off</button>
+          </div>
+        </div>
+
+        <div class="setup-row" data-slot="3">
+          <span class="slot-swatch" style="background:#2b7fff"></span>
+          <input type="text" class="slot-name" id="setup-name-3" value="Azure Bot" maxlength="14" aria-label="Blue player name" />
+          <div class="seg-control" data-slot="3">
+            <button type="button" data-type="human">Human</button>
+            <button type="button" data-type="ai" class="active">Bot</button>
+            <button type="button" data-type="off">Off</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="setup-error" class="setup-error hidden">Select at least 2 active players to start.</div>
+
+      <div class="setup-footer">
+        <button id="btn-start-match" class="primary-btn">Start Match</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rules Modal -->
+  <div id="modal-rules" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Classic Ludo Rules</h2>
+        <button id="btn-close-rules" class="close-x" aria-label="Close rules">✕</button>
+      </div>
+      <ul class="rules-list">
+        <li><strong>Exit Yard:</strong> Roll a <strong>6</strong> to bring a pawn out of your yard onto your colored start square.</li>
+        <li><strong>Bonus Rolls:</strong> Earn an extra roll whenever you roll a <strong>6</strong>, capture an opponent pawn, or bring a pawn all the way <strong>Home</strong>.</li>
+        <li><strong>Triple-6 Forfeit:</strong> Rolling <strong>three 6s in a row</strong> cancels that 3rd roll and forfeits your turn!</li>
+        <li><strong>8 Safe Squares:</strong> The 4 colored Start squares and 4 ★ Star squares are safe—no captures happen there.</li>
+        <li><strong>Captures:</strong> Landing on an opponent on any non-safe square sends them back to their yard.</li>
+        <li><strong>Exact Home Finish:</strong> Only an exact roll moves a pawn into the center triangle. First player to get all 4 pawns Home wins!</li>
+      </ul>
+      <div class="setup-footer">
+        <button id="btn-rules-ok" class="primary-btn">Got It</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Victory Podium Modal -->
+  <div id="modal-victory" class="modal-backdrop hidden">
+    <div class="modal-card victory-card">
+      <div class="victory-trophy">🏆</div>
+      <h2 id="victory-title">Red Wins!</h2>
+      <p id="victory-subtitle" class="subtitle">Match Complete</p>
+      <div id="podium-list" class="podium-list"></div>
+      <div class="victory-actions">
+        <button id="btn-rematch" class="primary-btn">Play Again</button>
+        <button id="btn-victory-setup" class="secondary-btn">Change Setup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Diagnostic Error Modal (if WebGL or CDN fails) -->
+  <div id="modal-fatal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h2>3D Renderer Unavailable</h2>
+      <p id="fatal-msg" class="subtitle"></p>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
 </html>

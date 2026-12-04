@@ -1,6 +1,6 @@
 {
-  "appName": "3d-carrom",
-  "packageName": "com.appforge.app3dcarrom",
+  "appName": "ludox-3d",
+  "packageName": "com.appforge.ludox3d",
   "versionName": "1.0.0",
   "versionCode": 1,
   "showTitleBar": true,

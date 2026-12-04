@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "com.appforge.app3dcarrom"
+    namespace = "com.appforge.ludox3d"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.appforge.app3dcarrom"
+        applicationId = "com.appforge.ludox3d"
         minSdk = 24
         targetSdk = 35
         versionCode = 1
